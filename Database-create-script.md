@@ -1,14 +1,26 @@
+`CREATE SCHEMA redaktor;`
+
+`CREATE SEQUENCE redaktor.piosenka_piosenka_id_seq_1;`
+
+`CREATE TABLE redaktor.piosenka (`
+                `piosenka_id INTEGER NOT NULL DEFAULT nextval('redaktor.piosenka_piosenka_id_seq_1'),`
+                `tytul VARCHAR NOT NULL,`
+                `wykonawca VARCHAR NOT NULL,`
+                `CONSTRAINT piosenka_pk PRIMARY KEY (piosenka_id)`
+`);`
+
+`ALTER SEQUENCE redaktor.piosenka_piosenka_id_seq_1 OWNED BY redaktor.piosenka.piosenka_id;`
+
 `CREATE SEQUENCE redaktor.studio_studio_id_seq_1;`
 
-`CREATE TABLE redaktor.Studio (`
+`CREATE TABLE redaktor.studio (`
                 `studio_id INTEGER NOT NULL DEFAULT nextval('redaktor.studio_studio_id_seq_1'),`
                 `nazwa VARCHAR NOT NULL,`
                 `nr_pokoju INTEGER NOT NULL,`
                 `CONSTRAINT studio_pk PRIMARY KEY (studio_id)`
 `);`
 
-
-`ALTER SEQUENCE redaktor.studio_studio_id_seq_1 OWNED BY redaktor.Studio.studio_id;`
+`ALTER SEQUENCE redaktor.studio_studio_id_seq_1 OWNED BY redaktor.studio.studio_id;`
 
 `CREATE SEQUENCE redaktor.redaktor_redaktor_id_seq;`
 
@@ -23,7 +35,7 @@
 
 `CREATE SEQUENCE redaktor.audycja_audycja_id_seq;`
 
-`CREATE TABLE redaktor.Audycja (`
+`CREATE TABLE redaktor.audycja (`
                 `audycja_id INTEGER NOT NULL DEFAULT nextval('redaktor.audycja_audycja_id_seq'),`
                 `program_id INTEGER NOT NULL,`
                 `data_poczatek TIMESTAMP NOT NULL,`
@@ -33,8 +45,19 @@
 `);`
 
 
-`ALTER SEQUENCE redaktor.audycja_audycja_id_seq OWNED BY redaktor.Audycja.audycja_id;`
+`ALTER SEQUENCE redaktor.audycja_audycja_id_seq OWNED BY redaktor.audycja.audycja_id;`
 
+`CREATE SEQUENCE redaktor.piosenka_odtwarzanie_piosenka_odtwarzanie_id_seq;`
+
+`CREATE TABLE redaktor.piosenka_odtwarzanie (`
+                `piosenka_odtwarzanie_id INTEGER NOT NULL DEFAULT nextval('redaktor.piosenka_odtwarzanie_piosenka_odtwarzanie_id_seq'),`
+                `czas_odtworzenia TIME NOT NULL,`
+                `piosenka_id INTEGER NOT NULL,`
+                `audycja_id INTEGER NOT NULL,`
+                `CONSTRAINT piosenka_odtwarzanie_pk PRIMARY KEY (piosenka_odtwarzanie_id)`
+`);`
+
+`ALTER SEQUENCE redaktor.piosenka_odtwarzanie_piosenka_odtwarzanie_id_seq OWNED BY redaktor.piosenka_odtwarzanie.piosenka_odtwarzanie_id;`
 
 `ALTER SEQUENCE redaktor.redaktor_redaktor_id_seq OWNED BY redaktor.redaktor.redaktor_id;`
 
@@ -69,6 +92,13 @@
                 `CONSTRAINT redaktor_program_pk PRIMARY KEY (redaktor_id, program_id)`
 `);`
 
+
+`ALTER TABLE redaktor.piosenka_odtwarzanie ADD CONSTRAINT piosenka_piosenka_odtwarzanie_fk`
+`FOREIGN KEY (piosenka_id)`
+`REFERENCES redaktor.piosenka (piosenka_id)`
+`ON DELETE CASCADE`
+`ON UPDATE CASCADE`
+`NOT DEFERRABLE;`
 
 `ALTER TABLE redaktor.Audycja ADD CONSTRAINT studio_audycja_fk`
 `FOREIGN KEY (studio_id)`
@@ -108,6 +138,13 @@
 `ALTER TABLE redaktor.Audycja ADD CONSTRAINT program_audycja_fk`
 `FOREIGN KEY (program_id)`
 `REFERENCES redaktor.program (program_id)`
+`ON DELETE CASCADE`
+`ON UPDATE CASCADE`
+`NOT DEFERRABLE;`
+
+`ALTER TABLE redaktor.piosenka_odtwarzanie ADD CONSTRAINT audycja_piosenkaodtwarzanie_fk`
+`FOREIGN KEY (audycja_id)`
+`REFERENCES redaktor.audycja (audycja_id)`
 `ON DELETE CASCADE`
 `ON UPDATE CASCADE`
 `NOT DEFERRABLE;`
